@@ -1,0 +1,241 @@
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    background-color: #f5f5f5;
+    color: #333333;
+    min-height: 100vh;
+}
+
+.page-wrapper {
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+}
+
+/* Шапка как на лендингах сервисов */
+.site-header {
+    background-color: #ffffff;
+    border-bottom: 1px solid #e5e5e5;
+}
+
+.header-inner {
+    max-width: 1140px;
+    margin: 0 auto;
+    padding: 16px 16px 12px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+}
+
+.site-header h1 {
+    font-size: 22px;
+    font-weight: 700;
+    color: #222222;
+    margin-bottom: 4px;
+}
+
+.site-header p {
+    font-size: 14px;
+    color: #777777;
+}
+
+/* Центровка карточки авторизации */
+.auth-main {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 24px 16px 32px;
+}
+
+.auth-card {
+    background-color: #ffffff;
+    width: 100%;
+    max-width: 420px;
+    border-radius: 8px;
+    box-shadow: 0 8px 24px rgba(0,0,0,0.08);
+    padding: 24px 24px 28px;
+}
+
+.auth-card h2 {
+    font-size: 20px;
+    font-weight: 700;
+    margin-bottom: 16px;
+    color: #222222;
+}
+
+/* Формы */
+.form-group {
+    margin-bottom: 18px;
+}
+
+label {
+    display: block;
+    margin-bottom: 6px;
+    font-size: 14px;
+    color: #555555;
+    font-weight: 500;
+}
+
+input[type="text"],
+input[type="password"],
+input[type="email"] {
+    width: 100%;
+    padding: 10px 11px;
+    border: 1px solid #d7d7d7;
+    border-radius: 4px;
+    font-size: 14px;
+    transition: border-color 0.2s ease, box-shadow 0.2s ease;
+    background-color: #ffffff;
+}
+
+input:focus {
+    outline: none;
+    border-color: #e53935;
+    box-shadow: 0 0 0 1px rgba(229,57,53,0.1);
+}
+
+.checkbox-group label {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    cursor: pointer;
+}
+
+.checkbox-group input[type="checkbox"] {
+    width: auto;
+}
+
+/* Кнопки */
+.btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    padding: 11px 16px;
+    border-radius: 4px;
+    font-size: 14px;
+    font-weight: 600;
+    border: none;
+    cursor: pointer;
+    transition: background-color 0.2s ease, box-shadow 0.2s ease, color 0.2s ease;
+}
+
+.btn-primary {
+    background-color: #e53935; /* основной акцент – красный */
+    color: #ffffff;
+    box-shadow: 0 3px 8px rgba(229,57,53,0.25);
+}
+
+.btn-primary:hover {
+    background-color: #d32f2f;
+    box-shadow: 0 4px 10px rgba(211,47,47,0.3);
+}
+
+.btn-outline {
+    background-color: #ffffff;
+    color: #e53935;
+    border: 1px solid #e53935;
+    box-shadow: none;
+}
+
+.btn-outline:hover {
+    background-color: #fff5f5;
+}
+
+.btn-link {
+    background: none;
+    border: none;
+    color: #1976d2;
+    padding: 0;
+    width: auto;
+    font-weight: 500;
+}
+
+.btn-link:hover {
+    text-decoration: underline;
+}
+
+.nav-buttons {
+    display: flex;
+    gap: 8px;
+    margin-top: 16px;
+    flex-wrap: wrap;
+}
+
+/* Сообщения */
+.message {
+    padding: 10px 12px;
+    border-radius: 4px;
+    margin-bottom: 14px;
+    font-size: 13px;
+    display: none;
+}
+
+.message.success {
+    display: block;
+    background-color: #e6f4ea;
+    color: #1e7e34;
+    border: 1px solid #c7e1cf;
+}
+
+.message.error {
+    display: block;
+    background-color: #fdecea;
+    color: #b71c1c;
+    border: 1px solid #f5c6cb;
+}
+
+/* Общие утилиты */
+.hidden {
+    display: none;
+}
+
+/* Адаптив */
+@media (max-width: 480px) {
+    .auth-card {
+        padding: 20px 16px 24px;
+    }
+
+    .site-header h1 {
+        font-size: 18px;
+    }
+
+    .auth-card h2 {
+        font-size: 18px;
+    }
+}
+.ollama-interface {
+    background: #fafafa;
+    padding: 24px;
+    border-radius: 8px;
+    margin-bottom: 32px;
+    border: 1px solid #eee;
+}
+
+.ollama-interface.hidden {
+    display: none;
+}
+
+.chat-message {
+    margin-bottom: 12px;
+    padding: 12px;
+    border-radius: 6px;
+    max-width: 80%;
+}
+
+.user-message {
+    background-color: #e3f2fd;
+    margin-left: auto;
+    text-align: right;
+}
+
+.assistant-message {
+    background-color: #f5f5f5;
+    margin-right: auto;
+}

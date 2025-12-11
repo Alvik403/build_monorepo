@@ -1,0 +1,589 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Профиль - Сервисы</title>
+    <style>
+        /* Общие стили */
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #f9f9f9;
+            color: #333;
+            margin: 0;
+            padding: 20px;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: flex-start;
+        }
+        .container {
+            max-width: 800px;
+            width: 100%;
+            background: white;
+            padding: 32px;
+            border-radius: 8px;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+            box-sizing: border-box;
+        }
+        header {
+            border-bottom: 1px solid #eee;
+            margin-bottom: 24px;
+            text-align: center;
+            padding-bottom: 12px;
+        }
+        header h1 {
+            font-size: 28px;
+            font-weight: 600;
+            color: #222;
+            margin-bottom: 8px;
+        }
+        header p#welcomeMessage {
+            font-size: 18px;
+            color: #555;
+            margin: 0;
+        }
+        h2 {
+            font-size: 22px;
+            font-weight: 600;
+            color: #222;
+            margin-bottom: 20px;
+        }
+        #userInfo {
+            text-align: center;
+            margin-bottom: 32px;
+        }
+        #userInfo h3 {
+            color: #d35400;
+            font-weight: 700;
+            font-size: 24px;
+            margin: 10px 0 6px;
+        }
+        #userInfo p {
+            font-size: 16px;
+            color: #666;
+            margin: 0;
+        }
+        .admin-badge {
+            background: #e74c3c;
+            color: white;
+            padding: 5px 14px;
+            border-radius: 20px;
+            font-size: 0.85em;
+            font-weight: 700;
+            margin-left: 12px;
+            vertical-align: middle;
+            display: inline-block;
+        }
+        .services-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+            gap: 24px;
+            margin-bottom: 32px;
+        }
+        .service-card {
+            background: #fafafa;
+            padding: 24px;
+            border-radius: 8px;
+            border: 1px solid #eee;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+            text-align: center;
+            transition: transform 0.2s ease;
+        }
+        .service-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 8px 16px rgba(0,0,0,0.1);
+            border-color: #e74c3c;
+        }
+        .service-card h3 {
+            font-size: 20px;
+            font-weight: 600;
+            color: #d35400;
+            margin-bottom: 12px;
+        }
+        .service-card p {
+            color: #555;
+            font-size: 16px;
+            margin-bottom: 20px;
+        }
+        .service-card button {
+            background-color: #e74c3c;
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            font-weight: 600;
+            border-radius: 6px;
+            font-size: 16px;
+            cursor: pointer;
+            transition: background-color 0.2s;
+            width: 100%;
+            box-sizing: border-box;
+        }
+        .service-card button:hover {
+            background-color: #c0392b;
+        }
+        .calculator-interface, .clicker-interface {
+            background: #fafafa;
+            padding: 24px;
+            border-radius: 8px;
+            margin-bottom: 32px;
+            border: 1px solid #eee;
+        }
+        .calculator-interface.hidden,
+        .clicker-interface.hidden {
+            display: none;
+        }
+        #calcDisplay {
+            font-size: 2em;
+            background: white;
+            padding: 16px;
+            border-radius: 6px;
+            border: 1px solid #ddd;
+            margin-bottom: 16px;
+            text-align: right;
+            min-height: 48px;
+            user-select: none;
+            box-sizing: border-box;
+        }
+        .calc-buttons {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 12px;
+        }
+        .calc-buttons button {
+            font-size: 1.2em;
+            padding: 14px 0;
+            border-radius: 6px;
+            border: none;
+            background-color: #e74c3c;
+            color: white;
+            font-weight: 700;
+            cursor: pointer;
+            transition: background-color 0.2s;
+        }
+        .calc-buttons button:hover {
+            background-color: #c0392b;
+        }
+        #calcResult {
+            margin-top: 16px;
+            font-weight: 600;
+            text-align: center;
+            padding: 12px;
+            border-radius: 6px;
+            display: none;
+        }
+        #calcResult.error {
+            background-color: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+            display: block;
+        }
+        #calcResult.success {
+            background-color: #dff0d8;
+            color: #3c763d;
+            border: 1px solid #d6e9c6;
+            display: block;
+        }
+        .clicker-display {
+            font-size: 3em;
+            color: #d35400;
+            margin: 20px 0;
+            font-weight: 700;
+            user-select: none;
+        }
+        .clicker-interface button {
+            background-color: #e74c3c;
+            color: white;
+            border: none;
+            border-radius: 6px;
+            font-weight: 700;
+            font-size: 18px;
+            padding: 14px 24px;
+            cursor: pointer;
+            margin-right: 12px;
+            transition: background-color 0.2s;
+        }
+        .clicker-interface button:hover {
+            background-color: #c0392b;
+        }
+        .logout-btn {
+            background-color: #e74c3c;
+            color: white;
+            border: none;
+            padding: 14px 24px;
+            border-radius: 6px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: background-color 0.2s;
+            width: 200px;
+            margin: 0 auto;
+            display: block;
+            box-sizing: border-box;
+        }
+        .logout-btn:hover {
+            background-color: #c0392b;
+        }
+        .admin-btn {
+            background-color: #3498db;
+            color: white;
+            border: none;
+            padding: 14px 24px;
+            border-radius: 6px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: background-color 0.2s;
+            width: 200px;
+            margin: 0 auto;
+            display: block;
+            box-sizing: border-box;
+        }
+        .admin-btn.hidden {
+            display: none;
+        }
+        .admin-btn:hover {
+            background-color: #2980b9;
+        }
+        .action-buttons {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 16px;
+            margin-top: 32px;
+        }
+        .message {
+            padding: 12px;
+            border-radius: 6px;
+            text-align: center;
+            font-weight: 600;
+            margin-top: 8px;
+            display: none;
+            box-sizing: border-box;
+        }
+        .message.error {
+            background-color: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+            display: block;
+        }
+        .message.success {
+            background-color: #dff0d8;
+            color: #3c763d;
+            border: 1px solid #d6e9c6;
+            display: block;
+        }
+        @media (max-width: 600px) {
+            .services-grid {
+                grid-template-columns: 1fr;
+            }
+            .logout-btn, .admin-btn {
+                width: 100%;
+                max-width: 300px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>🎯 Панель управления</h1>
+            <p id="welcomeMessage">Добро пожаловать!</p>
+        </header>
+
+        <main>
+            <div id="userInfo"></div>
+
+            <h2>Доступные сервисы</h2>
+            <div class="service-card">
+                <h3>🤖 Ollama AI</h3>
+                <p>Модель: llama2</p>  <!-- укажите нужную модель здесь -->
+                <button onclick="window.open('/ollama/', '_blank')">Открыть Ollama</button>
+            </div>
+            <div class="services-grid">
+                
+
+                <div class="service-card">
+                    <h3>📚 JupyterHub</h3>
+                    <p>Рабочая среда для Jupyter ноутбуков</p>
+                    <button onclick="window.open('/jupyterhub/', '_blank')">Открыть JupyterHub</button>
+                </div>
+
+               <div class="service-card">
+                    <h3>💻 Виртуальное окружение для разработки</h3>
+                    <p>Изолированная среда для комфортной разработки проектов</p>
+                    <button onclick="window.open('/jupyterhub/', '_blank')">Открыть окружение</button>
+                    
+                </div>
+
+
+            </div>
+
+            <div id="calculatorInterface" class="calculator-interface hidden">
+                <h3>Калькулятор</h3>
+                <div id="calcDisplay">0</div>
+                <div class="calc-buttons">
+                    <button onclick="calcInput('7')">7</button>
+                    <button onclick="calcInput('8')">8</button>
+                    <button onclick="calcInput('9')">9</button>
+                    <button onclick="calcOperation('/')">/</button>
+                    <button onclick="calcInput('4')">4</button>
+                    <button onclick="calcInput('5')">5</button>
+                    <button onclick="calcInput('6')">6</button>
+                    <button onclick="calcOperation('*')">×</button>
+                    <button onclick="calcInput('1')">1</button>
+                    <button onclick="calcInput('2')">2</button>
+                    <button onclick="calcInput('3')">3</button>
+                    <button onclick="calcOperation('-')">-</button>
+                    <button onclick="calcInput('0')">0</button>
+                    <button onclick="calcInput('.')">.</button>
+                    <button onclick="calculate()">=</button>
+                    <button onclick="calcOperation('+')">+</button>
+                    <button onclick="clearCalc()">C</button>
+                </div>
+                <div id="calcResult" class="message"></div>
+            </div>
+
+            <div id="clickerInterface" class="clicker-interface hidden">
+                <h3>Кликер</h3>
+                <div class="clicker-display" id="clickCount">0</div>
+                <button onclick="addClick()">Клик!</button>
+                <button onclick="resetClicks()" class="logout-btn">Сбросить</button>
+                <div id="clickerStats" style="margin-top: 20px; color: #555; font-weight: 600;"></div>
+            </div>
+
+            <div class="action-buttons">
+                <button onclick="checkAdmin()" id="adminBtn" class="admin-btn hidden">Панель администратора</button>
+                <button onclick="logout()" class="logout-btn">Выйти</button>
+            </div>
+        </main>
+    </div>
+
+    <script>
+        const AUTH_URL = 'http://localhost:8001';
+        const CALC_URL = 'http://localhost:8002';
+        const CLICKER_URL = 'http://localhost:8003';
+
+        let currentUser = null;
+        let currentDisplay = null;
+        let calcValue = '0';
+
+        function showMessage(elementId, message, type) {
+            const element = document.getElementById(elementId);
+            if (element) {
+                element.textContent = message;
+                element.className = `message ${type}`;
+                element.style.display = 'block';
+                if (type !== 'success') {
+                    setTimeout(() => {
+                        element.style.display = 'none';
+                        element.className = 'message';
+                    }, 5000);
+                }
+            }
+        }
+
+        async function loadUserInfo() {
+            const token = localStorage.getItem('token');
+            if (!token) {
+                window.location.href = 'index.html';
+                return;
+            }
+            try {
+                const response = await fetch(`${AUTH_URL}/users/me`, {
+                    headers: { 'Authorization': `Bearer ${token}` }
+                });
+                if (response.ok) {
+                    currentUser = await response.json();
+                    document.getElementById('welcomeMessage').textContent = `Добро пожаловать, ${currentUser.username}!`;
+
+                    document.getElementById('userInfo').innerHTML = `
+                        <h3>👤 ${currentUser.username} ${currentUser.is_admin ? '<span class="admin-badge">ADMIN</span>' : ''}</h3>
+                        <p>${currentUser.email}</p>
+                    `;
+
+                    // Показываем кнопку администратора только если пользователь является админом
+                    const adminBtn = document.getElementById('adminBtn');
+                    if (currentUser.is_admin) {
+                        adminBtn.classList.remove('hidden');
+                    } else {
+                        adminBtn.classList.add('hidden');
+                    }
+                } else {
+                    localStorage.removeItem('token');
+                    window.location.href = 'index.html';
+                }
+            } catch (error) {
+                console.error('Error loading user info:', error);
+                localStorage.removeItem('token');
+                window.location.href = 'index.html';
+            }
+        }
+
+        function openCalculator() {
+            if (currentDisplay === 'calculator') {
+                hideAllInterfaces();
+                return;
+            }
+            hideAllInterfaces();
+            document.getElementById('calculatorInterface').classList.remove('hidden');
+            currentDisplay = 'calculator';
+        }
+
+        function openClicker() {
+            if (currentDisplay === 'clicker') {
+                hideAllInterfaces();
+                return;
+            }
+            hideAllInterfaces();
+            document.getElementById('clickerInterface').classList.remove('hidden');
+            loadClickerStats();
+            currentDisplay = 'clicker';
+        }
+
+        function hideAllInterfaces() {
+            document.getElementById('calculatorInterface').classList.add('hidden');
+            document.getElementById('clickerInterface').classList.add('hidden');
+            currentDisplay = null;
+        }
+
+        function calcInput(value) {
+            if(calcValue === '0' && value !== '.') {
+                calcValue = value;
+            } else {
+                calcValue += value;
+            }
+            document.getElementById('calcDisplay').textContent = calcValue;
+        }
+
+        function calcOperation(op) {
+            if (calcValue && !'+-*/'.includes(calcValue.slice(-1))) {
+                calcValue += op;
+                document.getElementById('calcDisplay').textContent = calcValue;
+            }
+        }
+
+        function clearCalc() {
+            calcValue = '0';
+            document.getElementById('calcDisplay').textContent = calcValue;
+            const calcResult = document.getElementById('calcResult');
+            calcResult.style.display = 'none';
+            calcResult.className = 'message';
+        }
+
+        async function calculate() {
+            const expression = calcValue;
+            const parts = expression.match(/(\d+(?:\.\d+)?)([+\-*/])(\d+(?:\.\d+)?)/);
+
+            if (!parts) {
+                showMessage('calcResult', 'Некорректное выражение', 'error');
+                return;
+            }
+
+            const num1 = parseFloat(parts[1]);
+            const operation = parts[2];
+            const num2 = parseFloat(parts[3]);
+
+            const opMap = { '+': 'add', '-': 'subtract', '*': 'multiply', '/': 'divide' };
+
+            try {
+                const response = await fetch(`${CALC_URL}/calculate`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ operation: opMap[operation], num1, num2 })
+                });
+
+                if (response.ok) {
+                    const result = await response.json();
+                    calcValue = result.result.toString();
+                    document.getElementById('calcDisplay').textContent = calcValue;
+                    showMessage('calcResult', `${num1} ${operation} ${num2} = ${result.result}`, 'success');
+                } else {
+                    const error = await response.json();
+                    showMessage('calcResult', error.detail || 'Ошибка расчета', 'error');
+                }
+            } catch (error) {
+                showMessage('calcResult', 'Ошибка подключения к сервису', 'error');
+            }
+        }
+
+        async function loadClickerStats() {
+            try {
+                const response = await fetch(`${CLICKER_URL}/stats`);
+                if (response.ok) {
+                    const stats = await response.json();
+                    document.getElementById('clickCount').textContent = stats.total_clicks || 0;
+
+                    let userClicks = 0;
+                    if (currentUser && stats[currentUser.username]) {
+                        userClicks = stats[currentUser.username];
+                    }
+
+                    document.getElementById('clickerStats').innerHTML = `
+                        <p>Ваши клики: ${userClicks}</p>
+                        <p>Всего кликов: ${stats.total_clicks || 0}</p>
+                    `;
+                }
+            } catch (error) {
+                console.error('Error loading clicker stats:', error);
+            }
+        }
+
+        async function addClick() {
+            if (!currentUser) return;
+
+            try {
+                const response = await fetch(`${CLICKER_URL}/click`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ user_id: currentUser.username, clicks: 1 })
+                });
+
+                if (response.ok) {
+                    const result = await response.json();
+                    document.getElementById('clickCount').textContent = result.total_clicks;
+                    document.getElementById('clickerStats').innerHTML = `
+                        <p>Ваши клики: ${result.user_clicks}</p>
+                        <p>Всего кликов: ${result.total_clicks}</p>
+                    `;
+                }
+            } catch (error) {
+                console.error('Error adding click:', error);
+            }
+        }
+
+        async function resetClicks() {
+            try {
+                const response = await fetch(`${CLICKER_URL}/reset`, { method: 'POST' });
+                if (response.ok) {
+                    loadClickerStats();
+                }
+            } catch (error) {
+                console.error('Error resetting clicks:', error);
+            }
+        }
+
+        async function checkAdmin() {
+            const token = localStorage.getItem('token');
+            try {
+                const response = await fetch(`${AUTH_URL}/admin`, {
+                    headers: { 'Authorization': `Bearer ${token}` }
+                });
+                if (response.ok) {
+                    const data = await response.json();
+                    alert(`Админ панель\n${data.message}\nПользователь: ${data.user}`);
+                } else {
+                    alert('Доступ запрещен');
+                }
+            } catch (error) {
+                console.error('Error checking admin:', error);
+            }
+        }
+
+        function logout() {
+            localStorage.removeItem('token');
+            window.location.href = 'index.html';
+        }
+
+        document.addEventListener('DOMContentLoaded', loadUserInfo);
+    </script>
+</body>
+</html>

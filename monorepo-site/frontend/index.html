@@ -1,0 +1,331 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Система Авторизации</title>
+    <style>
+        /* Общие стили */
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #f9f9f9;
+            color: #333;
+            line-height: 1.6;
+            margin: 0;
+            padding: 20px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+        }
+        .container {
+            background: white;
+            max-width: 500px;
+            width: 100%;
+            border-radius: 8px;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+            padding: 32px;
+            box-sizing: border-box;
+        }
+        header {
+            border-bottom: 1px solid #eee;
+            margin-bottom: 24px;
+            text-align: center;
+            padding-bottom: 12px;
+        }
+        header h1 {
+            font-size: 24px;
+            font-weight: 600;
+            color: #222;
+            margin-bottom: 8px;
+        }
+        header p {
+            font-size: 16px;
+            color: #555;
+            margin-top: 0;
+        }
+        h2 {
+            font-size: 20px;
+            font-weight: 600;
+            color: #222;
+            margin-bottom: 16px;
+        }
+        .form-group {
+            margin-bottom: 16px;
+        }
+        label {
+            display: block;
+            color: #555;
+            font-weight: 600;
+            margin-bottom: 6px;
+        }
+        input[type="text"],
+        input[type="password"],
+        input[type="email"] {
+            width: 100%;
+            padding: 14px;
+            font-size: 16px;
+            border: 1px solid #ddd;
+            border-radius: 6px;
+            box-sizing: border-box;
+            transition: border-color 0.2s;
+        }
+        input[type="text"]:focus,
+        input[type="password"]:focus,
+        input[type="email"]:focus {
+            border-color: #e74c3c;
+            outline: none;
+        }
+        button {
+            background-color: #e74c3c;
+            color: white;
+            width: 100%;
+            padding: 16px;
+            border: none;
+            border-radius: 6px;
+            font-size: 18px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background-color 0.2s;
+        }
+        button:hover {
+            background-color: #c0392b;
+        }
+        .nav-buttons {
+            display: flex;
+            gap: 16px;
+            margin-top: 24px;
+            justify-content: center;
+        }
+        .nav-buttons button {
+            background-color: transparent;
+            color: #e74c3c;
+            border: none;
+            font-weight: 600;
+            font-size: 16px;
+            cursor: pointer;
+            padding: 0;
+            width: auto;
+            transition: color 0.2s;
+        }
+        .nav-buttons button:hover {
+            color: #c0392b;
+            text-decoration: underline;
+        }
+        .hidden {
+            display: none;
+        }
+        .message {
+            padding: 14px;
+            border-radius: 6px;
+            margin-bottom: 20px;
+            font-weight: 600;
+            display: none;
+            text-align: center;
+        }
+        .message.error {
+            background-color: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+            display: block;
+        }
+        .message.success {
+            background-color: #dff0d8;
+            color: #3c763d;
+            border: 1px solid #d6e9c6;
+            display: block;
+        }
+        /* Checkbox label */
+        .checkbox-label {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            color: #555;
+            font-weight: 600;
+            cursor: pointer;
+        }
+        input[type="checkbox"] {
+            width: 16px;
+            height: 16px;
+            cursor: pointer;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>🔐 Система Авторизации</h1>
+            <p>Войдите или зарегистрируйтесь для доступа к сервисам</p>
+        </header>
+
+        <main>
+            <section id="loginSection">
+                <h2>Вход в систему</h2>
+                <div id="loginMessage" class="message"></div>
+
+                <div class="form-group">
+                    <label for="loginUsername">Имя пользователя:</label>
+                    <input type="text" id="loginUsername" placeholder="Введите имя пользователя" />
+                </div>
+
+                <div class="form-group">
+                    <label for="loginPassword">Пароль:</label>
+                    <input type="password" id="loginPassword" placeholder="Введите пароль" />
+                </div>
+
+                <button onclick="login()">Войти</button>
+
+                <div class="nav-buttons">
+                    <button onclick="showRegister()">Регистрация</button>
+                </div>
+            </section>
+
+            <section id="registerSection" class="hidden">
+                <h2>Регистрация</h2>
+                <div id="registerMessage" class="message"></div>
+
+                <div class="form-group">
+                    <label for="regUsername">Имя пользователя:</label>
+                    <input type="text" id="regUsername" placeholder="Введите имя пользователя" />
+                </div>
+
+                <div class="form-group">
+                    <label for="regEmail">Email:</label>
+                    <input type="email" id="regEmail" placeholder="Введите email" />
+                </div>
+
+                <div class="form-group">
+                    <label for="regPassword">Пароль:</label>
+                    <input type="password" id="regPassword" placeholder="Введите пароль" />
+                </div>
+
+                <div class="form-group">
+                    <label class="checkbox-label" for="regIsAdmin">
+                        <input type="checkbox" id="regIsAdmin" />
+                        Администратор
+                    </label>
+                </div>
+
+                <button onclick="register()">Зарегистрироваться</button>
+
+                <div class="nav-buttons">
+                    <button onclick="showLogin()">Назад ко входу</button>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <script>
+        const API_URL = 'http://localhost:8001';
+
+        function showMessage(elementId, message, type) {
+            const element = document.getElementById(elementId);
+            if (element) {
+                element.textContent = message;
+                element.className = `message ${type}`;
+                element.style.display = 'block';
+
+                // Автоматически скрываем через 5 секунд для ошибок
+                if (type !== 'success') {
+                    setTimeout(() => {
+                        element.style.display = 'none';
+                        element.className = 'message';
+                    }, 5000);
+                }
+            }
+        }
+
+        function showRegister() {
+            document.getElementById('loginSection').classList.add('hidden');
+            document.getElementById('registerSection').classList.remove('hidden');
+        }
+
+        function showLogin() {
+            document.getElementById('registerSection').classList.add('hidden');
+            document.getElementById('loginSection').classList.remove('hidden');
+        }
+
+        async function login() {
+            const username = document.getElementById('loginUsername').value;
+            const password = document.getElementById('loginPassword').value;
+
+            const formData = new FormData();
+            formData.append('username', username);
+            formData.append('password', password);
+
+            try {
+                const response = await fetch(`${API_URL}/token`, {
+                    method: 'POST',
+                    body: formData,
+                });
+
+                if (response.ok) {
+                    const data = await response.json();
+                    localStorage.setItem('token', data.access_token);
+                    window.location.href = 'profile.html';
+                } else {
+                    showMessage('loginMessage', 'Неверное имя пользователя или пароль', 'error');
+                }
+            } catch (error) {
+                showMessage('loginMessage', 'Ошибка подключения к серверу', 'error');
+            }
+        }
+
+        async function register() {
+            const userData = {
+                username: document.getElementById('regUsername').value.trim(),
+                email: document.getElementById('regEmail').value.trim(),
+                password: document.getElementById('regPassword').value,
+                is_admin: document.getElementById('regIsAdmin').checked,
+            };
+
+            if (userData.username.length < 3) {
+                showMessage('registerMessage', 'Имя пользователя должно содержать минимум 3 символа', 'error');
+                return;
+            }
+
+            if (userData.password.length < 6) {
+                showMessage('registerMessage', 'Пароль должен содержать минимум 6 символов', 'error');
+                return;
+            }
+
+            try {
+                const response = await fetch(`${API_URL}/register`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify(userData),
+                });
+
+                const data = await response.json();
+
+                if (response.ok) {
+                    showMessage('registerMessage', 'Регистрация успешна! Теперь войдите в систему', 'success');
+                    setTimeout(() => {
+                        showLogin();
+                        document.getElementById('loginUsername').value = userData.username;
+                        // Очистка регистрации
+                        document.getElementById('regUsername').value = '';
+                        document.getElementById('regEmail').value = '';
+                        document.getElementById('regPassword').value = '';
+                        document.getElementById('regIsAdmin').checked = false;
+                    }, 2000);
+                } else {
+                    showMessage('registerMessage', data.detail || 'Ошибка регистрации', 'error');
+                }
+            } catch (error) {
+                showMessage('registerMessage', 'Ошибка подключения к серверу', 'error');
+                console.error('Registration error:', error);
+            }
+        }
+
+        // При загрузке страницы автоматически перенаправляем, если есть токен
+        document.addEventListener('DOMContentLoaded', () => {
+            if (localStorage.getItem('token')) {
+                window.location.href = 'profile.html';
+            }
+        });
+    </script>
+</body>
+</html>
