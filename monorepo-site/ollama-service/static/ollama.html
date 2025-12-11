@@ -1,0 +1,670 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Ollama AI Чат</title>
+    <style>
+        /* Общие стили */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+        
+        .container {
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            overflow: hidden;
+            width: 100%;
+            max-width: 800px;
+            height: 90vh;
+            display: flex;
+            flex-direction: column;
+        }
+        
+        header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 24px;
+            text-align: center;
+        }
+        
+        h1 {
+            font-size: 28px;
+            margin-bottom: 8px;
+            font-weight: 600;
+        }
+        
+        .subtitle {
+            font-size: 16px;
+            opacity: 0.9;
+        }
+        
+        .main-content {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            padding: 24px;
+            overflow: hidden;
+        }
+        
+        .model-selector {
+            margin-bottom: 20px;
+            padding: 16px;
+            background: #f8f9fa;
+            border-radius: 8px;
+            border: 1px solid #e0e0e0;
+        }
+        
+        .model-selector label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: #333;
+        }
+        
+        .model-selector select {
+            width: 100%;
+            padding: 12px;
+            border-radius: 6px;
+            border: 2px solid #ddd;
+            font-size: 16px;
+            background: white;
+            cursor: pointer;
+        }
+        
+        .model-selector select:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+        
+        .chat-container {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            background: white;
+            border-radius: 8px;
+            border: 1px solid #e0e0e0;
+            overflow: hidden;
+            margin-bottom: 20px;
+        }
+        
+        .chat-header {
+            background: #f8f9fa;
+            padding: 16px;
+            border-bottom: 1px solid #e0e0e0;
+            font-weight: 600;
+            color: #333;
+            text-align: center;
+        }
+        
+        .chat-messages {
+            flex: 1;
+            padding: 20px;
+            overflow-y: auto;
+            background: #fafafa;
+        }
+        
+        .message {
+            margin-bottom: 16px;
+            padding: 14px 18px;
+            border-radius: 12px;
+            max-width: 80%;
+            line-height: 1.5;
+            animation: fadeIn 0.3s ease;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        .user-message {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            margin-left: auto;
+            border-bottom-right-radius: 4px;
+        }
+        
+        .assistant-message {
+            background: white;
+            color: #333;
+            border: 1px solid #e0e0e0;
+            margin-right: auto;
+            border-bottom-left-radius: 4px;
+        }
+        
+        .message-header {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 6px;
+            font-size: 12px;
+            opacity: 0.8;
+        }
+        
+        .input-area {
+            display: flex;
+            gap: 12px;
+            padding: 16px;
+            background: #f8f9fa;
+            border-top: 1px solid #e0e0e0;
+        }
+        
+        #userInput {
+            flex: 1;
+            padding: 14px 18px;
+            border: 2px solid #ddd;
+            border-radius: 8px;
+            font-size: 16px;
+            transition: border-color 0.3s;
+        }
+        
+        #userInput:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+        
+        .send-btn {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 14px 28px;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+            white-space: nowrap;
+        }
+        
+        .send-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(102, 126, 234, 0.4);
+        }
+        
+        .send-btn:active {
+            transform: translateY(0);
+        }
+        
+        .controls {
+            display: flex;
+            gap: 12px;
+            margin-top: 16px;
+        }
+        
+        .control-btn {
+            flex: 1;
+            padding: 12px;
+            border: none;
+            border-radius: 8px;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        
+        .clear-btn {
+            background: #e74c3c;
+            color: white;
+        }
+        
+        .clear-btn:hover {
+            background: #c0392b;
+        }
+        
+        .back-btn {
+            background: #95a5a6;
+            color: white;
+        }
+        
+        .back-btn:hover {
+            background: #7f8c8d;
+        }
+        
+        .status {
+            text-align: center;
+            padding: 12px;
+            margin-top: 12px;
+            border-radius: 8px;
+            font-weight: 600;
+            display: none;
+        }
+        
+        .status.success {
+            background: #dff0d8;
+            color: #3c763d;
+            border: 1px solid #d6e9c6;
+            display: block;
+        }
+        
+        .status.error {
+            background: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+            display: block;
+        }
+        
+        .status.loading {
+            background: #d9edf7;
+            color: #31708f;
+            border: 1px solid #bce8f1;
+            display: block;
+        }
+        
+        .typing-indicator {
+            display: none;
+            padding: 14px 18px;
+            background: white;
+            border: 1px solid #e0e0e0;
+            border-radius: 12px;
+            margin-bottom: 16px;
+            border-bottom-left-radius: 4px;
+            max-width: 80%;
+        }
+        
+        .typing-dots {
+            display: flex;
+            gap: 4px;
+        }
+        
+        .typing-dots span {
+            width: 8px;
+            height: 8px;
+            background: #667eea;
+            border-radius: 50%;
+            animation: typing 1.4s infinite ease-in-out;
+        }
+        
+        .typing-dots span:nth-child(1) { animation-delay: -0.32s; }
+        .typing-dots span:nth-child(2) { animation-delay: -0.16s; }
+        
+        @keyframes typing {
+            0%, 80%, 100% { transform: scale(0); }
+            40% { transform: scale(1); }
+        }
+        
+        .footer {
+            text-align: center;
+            padding: 16px;
+            font-size: 14px;
+            color: #666;
+            background: #f8f9fa;
+            border-top: 1px solid #e0e0e0;
+        }
+        
+        /* Стили для скроллбара */
+        .chat-messages::-webkit-scrollbar {
+            width: 8px;
+        }
+        
+        .chat-messages::-webkit-scrollbar-track {
+            background: #f1f1f1;
+            border-radius: 4px;
+        }
+        
+        .chat-messages::-webkit-scrollbar-thumb {
+            background: #c1c1c1;
+            border-radius: 4px;
+        }
+        
+        .chat-messages::-webkit-scrollbar-thumb:hover {
+            background: #a8a8a8;
+        }
+        
+        @media (max-width: 768px) {
+            .container {
+                height: 95vh;
+                margin: 10px;
+                border-radius: 8px;
+            }
+            
+            .input-area {
+                flex-direction: column;
+            }
+            
+            .send-btn {
+                width: 100%;
+            }
+            
+            .message {
+                max-width: 90%;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>🤖 12312Ollama AI Чат</h1>
+            <div class="subtitle">Общайтесь с языковой моделью искусственного интеллекта</div>
+        </header>
+        
+        <div class="main-content">
+            <div class="model-selector">
+                <label for="modelSelect">Выберите модель AI:</label>
+                <select id="modelSelect">
+                    <option value="llama2">Llama 2 (Рекомендуется)</option>
+                    <option value="mistral">Mistral</option>
+                    <option value="codellama">CodeLlama</option>
+                    <option value="llama2-uncensored">Llama 2 Uncensored</option>
+                    <option value="neural-chat">Neural Chat</option>
+                </select>
+            </div>
+            
+            <div class="chat-container">
+                <div class="chat-header">
+                    💬 Диалог с AI
+                </div>
+                
+                <div class="chat-messages" id="chatMessages">
+                    <!-- Сообщения будут добавляться здесь -->
+                    <div class="message assistant-message">
+                        <div class="message-header">
+                            <span>🤖 AI Assistant</span>
+                            <span>Сейчас</span>
+                        </div>
+                        Привет! Я ваш AI ассистент. Чем могу помочь?
+                    </div>
+                </div>
+                
+                <div class="typing-indicator" id="typingIndicator">
+                    <div class="typing-dots">
+                        <span></span>
+                        <span></span>
+                        <span></span>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="input-area">
+                <input type="text" 
+                       id="userInput" 
+                       placeholder="Введите ваше сообщение..." 
+                       onkeypress="if(event.key === 'Enter') sendMessage()">
+                <button class="send-btn" onclick="sendMessage()">Отправить</button>
+            </div>
+            
+            <div class="controls">
+                <button class="control-btn clear-btn" onclick="clearChat()">Очистить чат</button>
+                <button class="control-btn back-btn" onclick="goBack()">Вернуться в профиль</button>
+            </div>
+            
+            <div class="status" id="statusMessage"></div>
+        </div>
+        
+        <div class="footer">
+            Использует Ollama API • Модели могут загружаться при первом использовании
+        </div>
+    </div>
+    
+    <script>
+        // Конфигурация
+        const API_BASE_URL = window.location.hostname === 'localhost' 
+            ? 'http://localhost:8004' 
+            : '/api/ollama';
+        
+        // Переменные состояния
+        let chatHistory = [
+            {
+                role: 'assistant',
+                content: 'Привет! Я ваш AI ассистент. Чем могу помочь?',
+                timestamp: new Date().toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'})
+            }
+        ];
+        let isProcessing = false;
+        
+        // Инициализация
+        document.addEventListener('DOMContentLoaded', () => {
+            updateChatDisplay();
+            loadAvailableModels();
+            checkOllamaStatus();
+        });
+        
+        // Функции
+        async function loadAvailableModels() {
+            try {
+                const response = await fetch(`${API_BASE_URL}/api/tags`);
+                if (response.ok) {
+                    const data = await response.json();
+                    const modelSelect = document.getElementById('modelSelect');
+                    
+                    if (data.models && data.models.length > 0) {
+                        modelSelect.innerHTML = '';
+                        
+                        // Добавляем популярные модели первыми
+                        const popularModels = ['llama2', 'mistral', 'codellama', 'llama2-uncensored', 'neural-chat'];
+                        
+                        popularModels.forEach(modelName => {
+                            const foundModel = data.models.find(m => m.name.includes(modelName));
+                            if (foundModel) {
+                                const option = document.createElement('option');
+                                option.value = foundModel.name;
+                                option.textContent = foundModel.name;
+                                modelSelect.appendChild(option);
+                            }
+                        });
+                        
+                        // Добавляем остальные модели
+                        data.models.forEach(model => {
+                            if (!popularModels.some(pm => model.name.includes(pm))) {
+                                const option = document.createElement('option');
+                                option.value = model.name;
+                                option.textContent = model.name;
+                                modelSelect.appendChild(option);
+                            }
+                        });
+                    }
+                    showStatus('Доступные модели загружены', 'success');
+                }
+            } catch (error) {
+                console.error('Error loading models:', error);
+                showStatus('Не удалось загрузить список моделей', 'error');
+            }
+        }
+        
+        async function checkOllamaStatus() {
+            try {
+                const response = await fetch(`${API_BASE_URL}/health`);
+                if (response.ok) {
+                    const data = await response.json();
+                    if (data.ollama_connected) {
+                        showStatus('Ollama подключен ✓', 'success');
+                    } else {
+                        showStatus('Ollama не подключен. Модели могут быть недоступны.', 'error');
+                    }
+                }
+            } catch (error) {
+                console.error('Error checking Ollama status:', error);
+                showStatus('Не удалось подключиться к Ollama сервису', 'error');
+            }
+        }
+        
+        async function sendMessage() {
+            if (isProcessing) return;
+            
+            const userInput = document.getElementById('userInput');
+            const message = userInput.value.trim();
+            const model = document.getElementById('modelSelect').value;
+            
+            if (!message) {
+                showStatus('Введите сообщение', 'error');
+                return;
+            }
+            
+            // Добавляем сообщение пользователя
+            const userMessage = {
+                role: 'user',
+                content: message,
+                timestamp: new Date().toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'})
+            };
+            
+            chatHistory.push(userMessage);
+            updateChatDisplay();
+            
+            // Очищаем поле ввода
+            userInput.value = '';
+            userInput.focus();
+            
+            // Показываем индикатор набора текста
+            showTypingIndicator();
+            isProcessing = true;
+            
+            try {
+                // Подготавливаем историю для API (только последние 10 сообщений)
+                const recentHistory = chatHistory.slice(-10).map(msg => ({
+                    role: msg.role,
+                    content: msg.content
+                }));
+                
+                const response = await fetch(`${API_BASE_URL}/api/chat`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({
+                        model: model,
+                        messages: recentHistory,
+                        stream: false
+                    })
+                });
+                
+                hideTypingIndicator();
+                
+                if (response.ok) {
+                    const data = await response.json();
+                    
+                    if (data.message && data.message.content) {
+                        // Добавляем ответ ассистента
+                        const assistantMessage = {
+                            role: 'assistant',
+                            content: data.message.content,
+                            timestamp: new Date().toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'}),
+                            model: model
+                        };
+                        
+                        chatHistory.push(assistantMessage);
+                        updateChatDisplay();
+                        showStatus('Ответ получен', 'success');
+                    } else {
+                        throw new Error('Invalid response format');
+                    }
+                } else {
+                    const error = await response.json();
+                    throw new Error(error.detail || 'Ошибка при получении ответа');
+                }
+            } catch (error) {
+                console.error('Error sending message:', error);
+                showStatus(error.message || 'Ошибка соединения с AI', 'error');
+                
+                // Добавляем сообщение об ошибке в чат
+                const errorMessage = {
+                    role: 'assistant',
+                    content: `Извините, произошла ошибка: ${error.message}. Попробуйте еще раз или выберите другую модель.`,
+                    timestamp: new Date().toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'})
+                };
+                
+                chatHistory.push(errorMessage);
+                updateChatDisplay();
+            } finally {
+                hideTypingIndicator();
+                isProcessing = false;
+                
+                // Автоматически скрываем статус через 3 секунды
+                setTimeout(() => {
+                    const statusElement = document.getElementById('statusMessage');
+                    if (statusElement.style.display !== 'none') {
+                        statusElement.style.display = 'none';
+                    }
+                }, 3000);
+            }
+        }
+        
+        function updateChatDisplay() {
+            const chatMessages = document.getElementById('chatMessages');
+            chatMessages.innerHTML = '';
+            
+            chatHistory.forEach(msg => {
+                const messageDiv = document.createElement('div');
+                messageDiv.className = `message ${msg.role}-message`;
+                
+                const header = document.createElement('div');
+                header.className = 'message-header';
+                
+                const roleIcon = msg.role === 'user' ? '👤 Вы' : '🤖 AI Assistant';
+                header.innerHTML = `
+                    <span>${roleIcon}</span>
+                    <span>${msg.timestamp}</span>
+                `;
+                
+                const content = document.createElement('div');
+                content.textContent = msg.content;
+                
+                messageDiv.appendChild(header);
+                messageDiv.appendChild(content);
+                chatMessages.appendChild(messageDiv);
+            });
+            
+            // Прокручиваем вниз
+            chatMessages.scrollTop = chatMessages.scrollHeight;
+        }
+        
+        function clearChat() {
+            if (confirm('Вы уверены, что хотите очистить историю чата?')) {
+                chatHistory = [{
+                    role: 'assistant',
+                    content: 'Чат очищен. Чем могу помочь?',
+                    timestamp: new Date().toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'})
+                }];
+                updateChatDisplay();
+                showStatus('Чат очищен', 'success');
+            }
+        }
+        
+        function goBack() {
+            // Проверяем, откуда пришли
+            if (document.referrer && document.referrer.includes('profile')) {
+                window.history.back();
+            } else {
+                window.location.href = '/profile.html';
+            }
+        }
+        
+        function showStatus(message, type) {
+            const statusElement = document.getElementById('statusMessage');
+            statusElement.textContent = message;
+            statusElement.className = `status ${type}`;
+            statusElement.style.display = 'block';
+        }
+        
+        function showTypingIndicator() {
+            document.getElementById('typingIndicator').style.display = 'block';
+            const chatMessages = document.getElementById('chatMessages');
+            chatMessages.scrollTop = chatMessages.scrollHeight;
+        }
+        
+        function hideTypingIndicator() {
+            document.getElementById('typingIndicator').style.display = 'none';
+        }
+        
+        // Обработка нажатия Enter
+        document.getElementById('userInput').addEventListener('keypress', function(e) {
+            if (e.key === 'Enter' && !e.shiftKey) {
+                e.preventDefault();
+                sendMessage();
+            }
+        });
+    </script>
+</body>
+</html>
